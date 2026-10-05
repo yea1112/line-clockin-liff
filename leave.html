@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  :root {
+    --line: #06c755;
+    --line-dark: #05a847;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #8b95a1;
+    --border: #e5e8eb;
+    --danger: #f04452;
+    --warn: #ff9500;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC",
+      "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding-bottom: 24px;
+  }
+  .header {
+    background: var(--line);
+    color: #fff;
+    padding: 16px 16px 18px;
+    border-radius: 0 0 20px 20px;
+  }
+  .header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  .header .sub { margin-top: 4px; font-size: 13px; opacity: .9; }
+  .wrap { padding: 12px 14px; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .02em;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .row .k { color: var(--muted); font-size: 13px; }
+  .row .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .balance { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .balance .unit { font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .amount-in { color: #0a8a3f; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amount-out { color: #c0262f; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--line);
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .btn:active { background: var(--line-dark); }
+  .btn.out { background: #3b82f6; }
+  .btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: var(--danger); }
+  .btn:disabled { opacity: .5; }
+  .btn.small { display: inline-block; width: auto; padding: 7px 14px; font-size: 13px; margin: 8px 0 0; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { margin-bottom: 10px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--line); outline-offset: -1px; }
+  label.field { display: block; margin-bottom: 10px; }
+  label.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge.ok { background: #e8f8ee; color: #0a8a3f; }
+  .badge.warn { background: #fff4e5; color: #b26a00; }
+  .badge.bad { background: #ffe9eb; color: #c0262f; }
+  .badge.info { background: #e8f0fe; color: #1b5fd0; }
+  .badge.gray { background: #eef0f3; color: #6b7280; }
+  .tabs { display: flex; gap: 6px; padding: 10px 14px 0; overflow-x: auto; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .tab.active { background: var(--line); border-color: var(--line); color: #fff; }
+  .item { padding: 10px 0; border-top: 1px solid var(--border); }
+  .item:first-child { border-top: 0; }
+  .item .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item .name { font-weight: 600; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.mini th, table.mini td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+  table.mini th:first-child, table.mini td:first-child { text-align: left; }
+  table.mini th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  table.mini td { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  #loading { text-align: center; padding: 60px 20px; color: var(--muted); white-space: pre-line; }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    background: rgba(31,35,40,.94);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    max-width: 88%;
+    z-index: 99;
+    white-space: pre-line;
+    display: none;
+    white-space: pre-line;
+    text-align: center;
+  }
+  .footer { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0 12px; }
+</style>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+</head>
+<body>
+<script>
+var LIFF_ID = '2011855897-8yzLQi3O';
+var PAGE = 'leave';
+var OFFICE_NAME = 'uPrint 布萊特數碼科技';
+var API_URL = 'https://script.google.com/macros/s/AKfycbxRxBFIKqhQiYlba0ptw0KXR9_UjxRm1iuLQsFdU-hGN2uRx0qTaoi2WRQVTQXQK7E/exec';
+</script>
+<div id="loading">載入中…</div>
+<div id="app" class="hidden"></div>
+<div id="toast"></div>
+<script>
+/* _app.html — LIFF 頁面共用邏輯（不支援模板變數，LIFF_ID / PAGE / OFFICE_NAME 由各頁先宣告） */
+var App = {
+  credentials: null,
+  profile: null,
+  context: null,
+  transport: '',
+  rendered: false,
+  _seq: 0,
+
+  /** 後端網址（由伺服器樣板注入）；JSONP 傳輸需要它 */
+  apiUrl: function () {
+    return typeof API_URL === 'undefined' ? '' : API_URL;
+  },
+
+  /** 更新載入中文字，讓卡住的地方看得見 */
+  setStatus: function (text) {
+    var el = document.getElementById('loading');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    var app = document.getElementById('app');
+    if (app) app.classList.add('hidden');
+  },
+
+  initLiff: function () {
+    return new Promise(function (resolve, reject) {
+      if (typeof liff === 'undefined') {
+        reject(new Error('LIFF SDK 載入失敗，請確認網路連線後重開'));
+        return;
+      }
+      if (!LIFF_ID) {
+        reject(new Error('尚未設定 LIFF ID，請洽管理員完成部署設定'));
+        return;
+      }
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('LINE 登入沒有回應（LIFF 初始化逾時）。\n' +
+          '請關閉本頁，改由 LINE 對話視窗的按鈕重新開啟。\n' +
+          '[LIFF_ID ' + LIFF_ID + ']'));
+      }, 15000);
+      liff.init({ liffId: LIFF_ID }).then(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      }, function (err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error('LIFF 初始化失敗：' + (err && err.message ? err.message : err)));
+      });
+    });
+  },
+
+  buildCredentials: function () {
+    var idToken = '';
+    var accessToken = '';
+    try { idToken = liff.getIDToken() || ''; } catch (e) {}
+    try { accessToken = liff.getAccessToken() || ''; } catch (e) {}
+    if (!idToken && !accessToken) {
+      return Promise.reject(new Error('無法取得 LINE 登入資訊，請由 LINE 開啟本頁面'));
+    }
+    return Promise.resolve({ id_token: idToken, access_token: accessToken });
+  },
+
+  /** 把後端回傳的 { ok, data | code, message } 轉成 resolve / reject */
+  unwrap: function (res) {
+    return new Promise(function (resolve, reject) {
+      if (!res) { reject(new Error('伺服器沒有回應，請稍後再試')); return; }
+      if (res.ok) { resolve(res.data); return; }
+      var err = new Error(res.message || '操作失敗');
+      err.code = res.code || '';
+      reject(err);
+    });
+  },
+
+  /**
+   * 傳輸 1：google.script.run（GAS 原生，但 iOS 上偶爾無聲無息不回應，故加逾時）
+   */
+  scriptRunCall: function (fnName, args, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!(window.google && google.script && google.script.run)) {
+        reject(new Error('此環境不支援 google.script.run'));
+        return;
+      }
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('後端呼叫逾時（google.script.run）'));
+      }, timeoutMs || 15000);
+      function finish(fn, arg) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        fn(arg);
+      }
+      var runner = google.script.run
+        .withSuccessHandler(function (res) { finish(resolve, res); })
+        .withFailureHandler(function (err) {
+          finish(reject, new Error(err && err.message ? err.message : '連線失敗，請稍後再試'));
+        });
+      try {
+        runner[fnName].apply(runner, args);
+      } catch (err) {
+        finish(reject, err);
+      }
+    });
+  },
+
+  /**
+   * 傳輸 2：JSONP（純 GET，不受跨來源 iframe／CORS 影響）
+   * payload 以 ?api=<fn>&payload={"args":[...]} 傳遞，伺服器回 callback({...})
+   */
+  jsonpCall: function (fnName, args, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var url = App.apiUrl();
+      if (!url) { reject(new Error('未取得後端網址，無法使用 JSONP')); return; }
+      var cbName = '__appJsonp' + (++App._seq);
+      var script = document.createElement('script');
+      var settled = false;
+      function cleanup() {
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error('後端呼叫逾時（JSONP）'));
+      }, timeoutMs || 15000);
+      window[cbName] = function (res) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(res);
+      };
+      script.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(new Error('無法連線後端（JSONP）'));
+      };
+      script.src = url + (url.indexOf('?') === -1 ? '?' : '&') +
+        'api=' + encodeURIComponent(fnName) +
+        '&payload=' + encodeURIComponent(JSON.stringify({ args: args })) +
+        '&callback=' + cbName + '&_=' + Date.now();
+      document.head.appendChild(script);
+    });
+  },
+
+  runOnce: function (transport, fnName, args, timeoutMs) {
+    var raw = transport === 'jsonp'
+      ? App.jsonpCall(fnName, args, timeoutMs)
+      : App.scriptRunCall(fnName, args, timeoutMs);
+    return raw.then(App.unwrap);
+  },
+
+  /**
+   * 呼叫後端。第一次（讀取用的 apiGetContext）會同時試兩種傳輸，先回應者勝出並記住，
+   * 之後都只用同一種，避免每個動作都等逾時。
+   * 有寫入副作用的呼叫一律只送一次，逾時不重送，避免重複打卡／重複請假。
+   */
+  call: function (fnName) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    var readOnly = fnName === 'apiGetContext' || fnName === 'apiStatus' || fnName === 'apiPing';
+
+    if (App.transport) return App.runOnce(App.transport, fnName, args);
+
+    if (readOnly) {
+      // 並行探測：兩種傳輸同時送出（唯讀，重複執行無副作用）
+      return new Promise(function (resolve, reject) {
+        var attempts = ['jsonp', 'scriptrun'];
+        var errors = [];
+        var pending = attempts.length;
+        attempts.forEach(function (t) {
+          App.runOnce(t, fnName, args).then(function (data) {
+            if (!App.transport) App.transport = t;
+            resolve(data);
+          }, function (err) {
+            errors.push(t + '：' + (err && err.message ? err.message : err));
+            pending--;
+            if (pending === 0) reject(new Error('後端沒有回應。\n' + errors.join('\n')));
+          });
+        });
+      });
+    }
+
+    // 尚未確定傳輸時的寫入動作：JSONP 連不上才換 google.script.run（逾時不換，避免重送）
+    return App.jsonpCall(fnName, args).then(App.unwrap, function (err) {
+      var msg = (err && err.message) || '';
+      if (msg.indexOf('逾時') >= 0) throw err;
+      return App.scriptRunCall(fnName, args).then(App.unwrap);
+    });
+  },
+
+  /** 依序從 liff.state / search / hash 取查詢參數 */
+  getParam: function (name) {
+    var sources = [];
+    try { if (liff.state) sources.push(liff.state); } catch (e) {}
+    sources.push(window.location.search);
+    sources.push(window.location.hash);
+    var pattern = new RegExp('[?&#]' + name + '=([^&]*)');
+    for (var i = 0; i < sources.length; i++) {
+      var src = sources[i];
+      if (!src) continue;
+      var m = pattern.exec(src);
+      if (m) return decodeURIComponent(m[1]);
+    }
+    return '';
+  },
+
+  getLocation: function () {
+    return new Promise(function (resolve) {
+      if (!navigator.geolocation) {
+        resolve({ latitude: null, longitude: null, error: '此裝置不支援定位' });
+        return;
+      }
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        resolve({ latitude: null, longitude: null, error: '定位逾時' });
+      }, 12000);
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, error: '' });
+        },
+        function (err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve({ latitude: null, longitude: null, error: err && err.message ? err.message : '無法取得定位' });
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    });
+  },
+
+  render: function (html) {
+    var loading = document.getElementById('loading');
+    var app = document.getElementById('app');
+    App.rendered = true;
+    if (loading) loading.classList.add('hidden');
+    if (app) {
+      app.classList.remove('hidden');
+      app.innerHTML = html;
+    }
+  },
+
+  showError: function (message) {
+    var detail = '';
+    try { detail = '\n\n[頁面 ' + PAGE + ' / ' + LIFF_ID + ' / 傳輸 ' + (App.transport || '未定') + ']'; } catch (e) {}
+    App.render(
+      '<div class="wrap"><div class="card">' +
+      '<h2>無法載入</h2><div style="white-space:pre-line">' + App.esc(message) + detail + '</div>' +
+      '<button class="btn" id="app-retry">重新載入</button>' +
+      '<div class="note">若持續發生，請把這個畫面截圖給管理員。</div>' +
+      '</div></div>'
+    );
+    var retry = document.getElementById('app-retry');
+    if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+  },
+
+  toast: function (message, duration) {
+    var el = document.getElementById('toast');
+    el.textContent = message;
+    el.style.display = 'block';
+    clearTimeout(App._toastTimer);
+    App._toastTimer = setTimeout(function () { el.style.display = 'none'; }, duration || 3200);
+  },
+
+  esc: function (s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  },
+
+  hhmm: function () {
+    var d = new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  },
+
+  todayYmd: function () {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  },
+
+  addDays: function (ymd, n) {
+    var p = String(ymd).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  },
+
+  monthRange: function (ym) {
+    var p = String(ym).split('-');
+    var y = Number(p[0]);
+    var m = Number(p[1]);
+    var last = new Date(y, m, 0).getDate();
+    return {
+      start: y + '-' + ('0' + m).slice(-2) + '-01',
+      end: y + '-' + ('0' + m).slice(-2) + '-' + ('0' + last).slice(-2)
+    };
+  },
+
+  weekdayLabel: function (ymd) {
+    var p = String(ymd).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+  },
+
+  resultBadge: function (result, label) {
+    var map = {
+      NORMAL: 'ok', LATE: 'warn', EARLY_LEAVE: 'warn',
+      MISSING_IN: 'bad', MISSING_OUT: 'bad', ABSENT: 'bad',
+      LEAVE: 'info', OUTSIDE_APPROVED: 'info', OUTSIDE_PENDING: 'warn', REST_DAY: 'gray'
+    };
+    return '<span class="badge ' + (map[result] || 'gray') + '">' + App.esc(label || result || '') + '</span>';
+  },
+
+  statusBadge: function (status, label) {
+    var map = { pending: 'warn', approved: 'ok', rejected: 'bad', cancelled: 'gray', open: 'warn', resolved: 'ok' };
+    return '<span class="badge ' + (map[status] || 'gray') + '">' + App.esc(label || status) + '</span>';
+  },
+
+  header: function (title, sub) {
+    return '<div class="header"><h1>' + App.esc(title) + '</h1>' +
+      (sub ? '<div class="sub">' + App.esc(sub) + '</div>' : '') + '</div>';
+  },
+
+  loading: function (text) {
+    App.render('<div class="wrap"><div class="card">' + App.esc(text || '處理中…') + '</div></div>');
+  },
+
+  /** 共用啟動：LIFF init → 憑證 → apiGetContext；未綁定時顯示綁定說明 */
+  boot: function (tab) {
+    App.setStatus('① 初始化 LINE 登入…');
+    return App.initLiff()
+      .then(function () {
+        App.setStatus('② 取得身分憑證…');
+        return App.buildCredentials();
+      })
+      .then(function (creds) {
+        App.credentials = creds;
+        try { App.profile = liff.getDecodedIDToken() || null; } catch (e) { App.profile = null; }
+        App.setStatus('③ 讀取資料…');
+        return App.call('apiGetContext', App.credentials, tab || '');
+      })
+      .then(function (ctx) {
+        App.context = ctx;
+        return ctx;
+      })
+      .catch(function (err) {
+        if (err && err.code === 'unbound') { App.renderBindCard(); return null; }
+        App.showError(err && err.message ? err.message : String(err));
+        return null;
+      });
+  },
+
+  renderBindCard: function () {
+    App.render(
+      '<div class="wrap"><div class="card">' +
+      '<h2>尚未綁定</h2>' +
+      '<div>綁定後才能打卡與查詢。輸入員編與驗證碼即可完成：</div>' +
+      '<label class="field"><span>員編</span>' +
+      '<input id="bind-id" type="text" autocomplete="off" autocapitalize="characters" placeholder="例如 A001"></label>' +
+      '<label class="field"><span>驗證碼</span>' +
+      '<input id="bind-code" type="text" inputmode="numeric" autocomplete="off" placeholder="6 位數字"></label>' +
+      '<button class="btn" id="bind-submit">綁定</button>' +
+      '<div class="note" id="bind-msg">沒有驗證碼？請向主管索取，或回到 LINE 對話輸入「員編 驗證碼」。</div>' +
+      '</div></div>'
+    );
+    var idEl = document.getElementById('bind-id');
+    var codeEl = document.getElementById('bind-code');
+    var btn = document.getElementById('bind-submit');
+    var msg = document.getElementById('bind-msg');
+    function fail(text) {
+      msg.textContent = text;
+      btn.disabled = false;
+      btn.textContent = '綁定';
+    }
+    function submit() {
+      var id = String(idEl.value || '').trim().toUpperCase();
+      var code = String(codeEl.value || '').trim();
+      if (!id || !code) { fail('請同時填寫員編與驗證碼。'); return; }
+      btn.disabled = true;
+      btn.textContent = '綁定中…';
+      msg.textContent = '正在綁定…';
+      App.call('apiBind', App.credentials, id, code).then(function (res) {
+        msg.textContent = res && res.already_bound ? '此 LINE 已綁定，重新載入…' : '綁定成功，重新載入…';
+        setTimeout(function () { window.location.reload(); }, 600);
+      }, function (err) {
+        fail(err && err.message ? err.message : String(err));
+      });
+    }
+    btn.addEventListener('click', submit);
+    codeEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    idEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') codeEl.focus(); });
+  }
+};
+
+/* 任何未攔截的錯誤都要看得見，避免又停在「載入中…」而查不出原因 */
+(function () {
+  function report(text) {
+    if (!App.rendered) {
+      App.showError(text);
+      return;
+    }
+    App.toast(text, 5000);
+  }
+  window.addEventListener('error', function (ev) {
+    report('未預期的錯誤：' + (ev && ev.message ? ev.message : '未知錯誤'));
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    var reason = ev && ev.reason;
+    report('未預期的錯誤：' + (reason && reason.message ? reason.message : String(reason || '未知錯誤')));
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var form = {
+    leave_type: '',
+    start_date: '',
+    end_date: '',
+    amount_type: 'full_day',
+    start_time: '09:00',
+    end_time: '12:00',
+    reason: ''
+  };
+
+  function renderPage(ctx, requests) {
+    var today = ctx.server_date;
+    if (!form.start_date) form.start_date = today;
+    if (!form.end_date) form.end_date = today;
+    if (!form.leave_type && ctx.leave_types.length) form.leave_type = ctx.leave_types[0].value;
+
+    var html = App.header(OFFICE_NAME + ' 請假', ctx.employee.name + '（' + ctx.employee.employee_type_label + '）');
+    html += '<div class="wrap">';
+
+    html += '<div class="card"><h2>' + ctx.balance.year + ' 年休假餘額</h2>' + balanceTable(ctx.balance) + '</div>';
+
+    html += '<div class="card"><h2>申請請假</h2>';
+    html += '<label class="field"><span>假別</span><select id="f-type">';
+    for (var i = 0; i < ctx.leave_types.length; i++) {
+      var t = ctx.leave_types[i];
+      html += '<option value="' + App.esc(t.value) + '"' + (t.value === form.leave_type ? ' selected' : '') + '>' +
+        App.esc(t.label) + '</option>';
+    }
+    html += '</select></label>';
+
+    html += '<label class="field"><span>請假單位</span><select id="f-amount">' +
+      '<option value="full_day"' + (form.amount_type === 'full_day' ? ' selected' : '') + '>整天</option>' +
+      '<option value="half_day"' + (form.amount_type === 'half_day' ? ' selected' : '') + '>半天（表定工時一半）</option>' +
+      '<option value="custom"' + (form.amount_type === 'custom' ? ' selected' : '') + '>自訂時段</option>' +
+      '</select></label>';
+
+    html += '<div class="btn-row">' +
+      '<label class="field" style="flex:1"><span>開始日期</span><input type="date" id="f-start" value="' + App.esc(form.start_date) + '"></label>' +
+      '<label class="field" style="flex:1"><span>結束日期</span><input type="date" id="f-end" value="' + App.esc(form.end_date) + '"></label>' +
+      '</div>';
+
+    html += '<div class="btn-row' + (form.amount_type === 'custom' ? '' : ' hidden') + '" id="time-wrap">' +
+      '<label class="field" style="flex:1"><span>起始時間</span><input type="time" id="f-stime" value="' + App.esc(form.start_time) + '"></label>' +
+      '<label class="field" style="flex:1"><span>結束時間</span><input type="time" id="f-etime" value="' + App.esc(form.end_time) + '"></label>' +
+      '</div>';
+
+    html += '<label class="field"><span>請假原因</span>' +
+      '<textarea id="f-reason" rows="2" placeholder="例：回診、家庭事務">' + App.esc(form.reason) + '</textarea></label>';
+    html += '<button class="btn" id="f-submit">送出申請</button>';
+    html += '<div class="note">整天與半天依當日班表工時換算；自訂時段限單日，並以實際起訖時間計算。</div>';
+    html += '</div>';
+
+    html += '<div class="card"><h2>我的申請（' + ctx.balance.year + ' 年）</h2>' + requestList(requests) + '</div>';
+
+    html += '</div>';
+    App.render(html);
+    bindForm();
+  }
+
+  function balanceTable(balance) {
+    if (!balance || !balance.rows.length) return '<div class="muted">尚無休假額度資料</div>';
+    var html = '<table class="mini"><tr><th>假別</th><th>可請</th><th>已請</th><th>核准未到</th><th>申請中</th></tr>';
+    for (var i = 0; i < balance.rows.length; i++) {
+      var r = balance.rows[i];
+      html += '<tr><td>' + App.esc(r.leave_type_label) + '</td>' +
+        '<td><b>' + App.esc(r.available_label) + '</b></td>' +
+        '<td>' + App.esc(r.used_label) + '</td>' +
+        '<td>' + App.esc(r.approved_future_label) + '</td>' +
+        '<td>' + App.esc(r.pending_label) + '</td></tr>';
+    }
+    html += '</table><div class="note">可請 = 額度 − 已請 − 已核准未到 − 申請中；單位為天（每日 ' +
+      App.esc(balance.workday_hours || 8) + ' 小時）。</div>';
+    return html;
+  }
+
+  function requestList(requests) {
+    if (!requests || !requests.length) return '<div class="muted">尚無申請紀錄</div>';
+    var html = '';
+    for (var i = 0; i < requests.length; i++) {
+      var r = requests[i];
+      var range = r.start_date === r.end_date ? r.start_date : (r.start_date + ' ~ ' + r.end_date);
+      html += '<div class="item"><div class="top"><span class="name">' + App.esc(r.leave_type_label) + '</span>' +
+        App.statusBadge(r.status, r.status_label) + '</div>' +
+        '<div class="muted">' + App.esc(range) + '　' + App.esc(r.days_label) + '（' + App.esc(r.minutes) + ' 分）</div>' +
+        (r.reason ? '<div class="muted">原因：' + App.esc(r.reason) + '</div>' : '') +
+        (r.cancellable ? '<button class="btn ghost" style="margin-top:8px;padding:10px" data-cancel="' +
+          App.esc(r.request_id) + '">取消申請</button>' : '') +
+        '</div>';
+    }
+    return html;
+  }
+
+  function bindForm() {
+    var amount = document.getElementById('f-amount');
+    amount.addEventListener('change', function () {
+      form.amount_type = amount.value;
+      document.getElementById('time-wrap').classList.toggle('hidden', form.amount_type !== 'custom');
+    });
+
+    document.getElementById('f-submit').addEventListener('click', submit);
+
+    var buttons = document.querySelectorAll('[data-cancel]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        cancel(this.getAttribute('data-cancel'));
+      });
+    }
+  }
+
+  function collect() {
+    form.leave_type = document.getElementById('f-type').value;
+    form.amount_type = document.getElementById('f-amount').value;
+    form.start_date = document.getElementById('f-start').value;
+    form.end_date = document.getElementById('f-end').value || form.start_date;
+    form.start_time = document.getElementById('f-stime').value;
+    form.end_time = document.getElementById('f-etime').value;
+    form.reason = document.getElementById('f-reason').value.trim();
+    return {
+      leave_type: form.leave_type,
+      amount_type: form.amount_type,
+      start_date: form.start_date,
+      end_date: form.end_date,
+      start_time: form.amount_type === 'custom' ? form.start_time : '',
+      end_time: form.amount_type === 'custom' ? form.end_time : '',
+      reason: form.reason
+    };
+  }
+
+  function submit() {
+    var payload = collect();
+    if (!payload.start_date) { App.toast('請選擇請假日期'); return; }
+    if (payload.end_date < payload.start_date) { App.toast('結束日期不可早於開始日期'); return; }
+    document.getElementById('f-submit').disabled = true;
+    App.toast('送出中…', 6000);
+
+    App.call('apiSubmitLeave', App.credentials, payload).then(function (res) {
+      App.toast('已送出申請，等待主管審核', 3000);
+      load();
+    }).catch(function (err) {
+      var btn = document.getElementById('f-submit');
+      if (btn) btn.disabled = false;
+      App.toast(err && err.message ? err.message : '送出失敗', 4000);
+    });
+  }
+
+  function cancel(requestId) {
+    App.call('apiCancelLeave', App.credentials, requestId).then(function () {
+      App.toast('已取消申請');
+      load();
+    }).catch(function (err) {
+      App.toast(err && err.message ? err.message : '取消失敗');
+    });
+  }
+
+  function load() {
+    App.render('<div class="wrap"><div class="card">讀取中…</div></div>');
+    App.call('apiGetContext', App.credentials, 'leave').then(function (ctx) {
+      App.context = ctx;
+      return App.call('apiMyRequests', App.credentials, ctx.balance.year).then(function (requests) {
+        renderPage(ctx, requests);
+      });
+    }).catch(function (err) {
+      App.showError(err && err.message ? err.message : String(err));
+    });
+  }
+
+  App.boot('leave').then(function (ctx) {
+    if (!ctx) return;
+    App.call('apiMyRequests', App.credentials, ctx.balance.year).then(function (requests) {
+      renderPage(ctx, requests);
+    }).catch(function (err) {
+      App.showError(err && err.message ? err.message : String(err));
+    });
+  });
+})();
+</script>
+</body>
+</html>
