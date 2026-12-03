@@ -22,6 +22,11 @@ https://yea1112.github.io/line-clockin-liff/<page>.html
 
 每個 LIFF ID 的 Endpoint URL 必須對應上面的網址，LIFF 才能在最上層頁面正常初始化。
 
+## 隱私權政策
+
+`privacy.html` 供 LINE Login channel 發布審核填寫，內容來源為 `tools/privacy.html`，修改後重新 build 即可。
+公開網址：`https://yea1112.github.io/line-clockin-liff/privacy.html`
+
 ## 重新產生
 
 在 GAS 專案目錄執行 `node tools/build-web.js`，再把 `web/` 的內容 push 上來。
